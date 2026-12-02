@@ -1,0 +1,11 @@
+# Part 3
+
+## 1. Data Sources
+
+Our primary dataset contains Seoul's public bicycle rental records from January to June 2026. It includes 18,511,943 rental records.
+
+Daily weather observations from KMA weather station 108 are used as supplementary data. Station location data and the English station lookup are also used to validate station identifiers.
+
+## 2. Data Integration
+
+
