@@ -1,58 +1,55 @@
 # CDS 303 Final Project
 
-## Team 8
+**Team 8 — Dae Yeong Mun and Oscar Molina Romualdo**
 
-**Team Members:**
-- Dae Yeong Mun
-- Oscar Molina Romualdo
+## Patterns of Urban Mobility: Explainable Clustering of Seoul’s Bike-Share Stations
 
-## Project Title
-Patterns of Urban Mobility: Explainable Clustering of Seoul’s Bike-Share Stations
+This project examines the different usage patterns of Seoul's public bicycle rental system, Ttareungi. Our goal is to understand how stations differ in timing of use, trip duration, rider mix and bicycle flows, and which characteristics distinguish the resulting profiles.
 
-## Project Overview
-This project aims to identify and explain different usage patterns in Seoul's public bicycle rental system, Ttareungi. We will use data preprocessing, dimensionality reduction, clustering, and classification to analyze how rental stations differ based on when they are used, how long their trips are, and who rides from them. By identifying groups of stations with similar usage, we hope to better understand how public bicycles are used in Seoul.
+## Research question and intended audience
 
-## Research Question
-How do bicycle rental patterns vary across time periods, weather conditions, and rental stations in Seoul, and what underlying dimensions of usage variation can Principal Component Analysis (PCA) reveal?
+What distinct usage profiles do Seoul's Ttareungi bike-share stations show from January to June 2026, and which behavioral characteristics best explain these differences?
 
-## Dataset Description
-Our primary dataset is the Seoul Public Bicycle (Ttareungi) Rental History, obtained from the Seoul Open Data Plaza. It contains 18,511,943 rental records collected from January 1 to June 30, 2026, with 16 variables. These include rental and return times, rental stations, trip duration, travel distance, birth year, gender, and user type.
+The findings are intended for the Ttareungi operations team at Seoul Facilities Corporation and the Seoul Metropolitan Government as a starting point for investigating station-specific management needs.
 
-Each record in the dataset is a single trip. Because our unit of analysis is the station, we will aggregate the trip records for each rental station into station-level features before clustering.
+## Project reports
 
-- **Provider:** Seoul Metropolitan Government, via Seoul Open Data Plaza
-- **Source:** <https://data.seoul.go.kr/dataList/OA-15182/F/1/datasetView.do>
-- **Licence:** Korea Open Government License (KOGL) Type 1, attribution required
+1. [Final Project 1 — Data Integration and Preparation](Data%20Integration%20and%20Preparation.md)
+2. [Final Project 2 — Principal Component Analysis](PCA.md)
+3. [Final Project 3 — Clustering, Classification and Explainable AI](Final%20Project%20Report.md)
 
-The original column names are in Korean and are translated to English in our notebook, [Bike-S.ipynb](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/notebooks/Bike-S.ipynb), which loads the full trip dataset and reports its first rows, shape, columns, data types, summary statistics, and missing values.
+[Complete Python notebook](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/notebooks/Bike-S.ipynb) · [GitHub repository and data access instructions](https://github.com/DaeYeong-Mun/CDS-303-Final-project)
 
-## Project Sessions
-- Research Planning and Dataset Exploration
-- Data Integration and Preparation
-- Station Features and Principal Component Analysis
+## Summary of the completed analysis
 
-## Research Planning and Dataset Exploration
+### Data integration and PCA
 
-### Project Documents
+We integrated 18,511,943 individual rentals with 181 daily weather observations. The integrated dataset contains 492,721 unique station-date observations. After excluding 30 stations with fewer than 50 rentals, we retained 2,777 stations and ten behavioral variables for PCA.
 
-1. [Paper Summary](https://daeyeong-mun.github.io/CDS-303-Final-project/Paper%20Summary.html)
-2. [Variable Selection Table](https://daeyeong-mun.github.io/CDS-303-Final-project/Variable%20Selection.html)
-3. [Supplementary Dataset](https://daeyeong-mun.github.io/CDS-303-Final-project/Supplementary%20Dataset.html)
+The earlier PCA analysis retained four components (81.0% of explained variance). For the final clustering analysis we retained five components (87.2%), describing commuting direction, leisure versus everyday usage, nighttime usage, overall station activity and a secondary round-trip contrast. Weather and location are not inputs to clustering.
 
-## Data Integration and Preparation
+### Clustering and classification
 
-We integrated 18,511,943 bicycle rental records with 181 daily weather observations from January to June 2026.
+Four usage profiles were identified using K-means on the five retained PCA scores. The mean silhouette score of 0.220 indicates overlapping profiles. A Random Forest using the ten original behavioral variables achieved 94.1% test accuracy in reproducing the fixed K-means labels.
 
-The integration produced 492,721 unique station-date observations without duplicate rows, unmatched weather records, or changes in total rental counts.
+| Profile | Stations |
+|---|---:|
+| Morning-departure commuter | 971 |
+| Balanced all-day and night | 1,075 |
+| Morning-arrival commuter | 507 |
+| Leisure and long-trip | 224 |
 
-After excluding 30 stations with fewer than 50 rentals, the final PCA dataset contains 2,777 stations and 10 standardized behavioral variables, with no missing or infinite values.
+![Geographic distribution of station profiles](figures/final_station_map.png)
 
-[Full Data Integration and Validation Results](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/README.md#part-1-data-integration-and-preparation)
+### Explainable AI and practical implications
 
-##  Station Features and Principal Component Analysis
+SHAP identified morning peak share, nighttime share and morning net flow as the leading global features. The leisure profile was distinguished primarily by non-member usage, trip duration and weekend usage. Rental volume had the lowest global importance.
 
-We aggregated the 18.5 million trips into station-level features and applied PCA to 10 of them for 2,777 stations. Four components explain 81% of the variance: home end vs. work end of the commute, leisure vs. everyday use, night-time use, and station size. Weather sensitivity was moved to an analysis after clustering, because linking daily weather to six-month station summaries mixes weather with season and holidays.
+Understanding these different profiles may help operators investigate time-specific bicycle redistribution, overnight bicycle availability and weekend supply needs. The profiles and SHAP explanations are not evidence of causal effects, and additional inventory and capacity data would be necessary to evaluate operational recommendations.
 
-1. [Principal Component Analysis](https://daeyeong-mun.github.io/CDS-303-Final-project/PCA.html)
-2. [Variable Selection Table (updated)](https://daeyeong-mun.github.io/CDS-303-Final-project/Variable%20Selection.html)
+## Supporting documents
 
+- [Paper summary](Paper%20Summary.md)
+- [Variable selection](Variable%20Selection.md)
+- [Supplementary dataset and source links](Supplementary%20Dataset.md)
+- [Repository README, reproduction instructions and AI disclosure](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/README.md)
