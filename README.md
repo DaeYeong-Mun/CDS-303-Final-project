@@ -1,132 +1,83 @@
 # Patterns of Urban Mobility: Explainable Clustering of Seoul's Bike-Share Stations
 
-**CDS 303: Scientific Data Mining · Final Project · Team 8**
+**CDS 303: Scientific Data Mining · Final Project · Team 8**  
 Dae Yeong Mun · Oscar Molina Romualdo
 
-An explainable cluster analysis of Seoul's public bike-share system, **Ttareungi (따릉이)**, using 18.5 million trip records from January–June 2026.
+An explainable cluster analysis of Seoul's public bike-share system, Ttareungi (따릉이), using 18,511,943 trip records from January–June 2026.
 
-**Project website:** <https://daeyeong-mun.github.io/CDS-303-Final-project/>
-
----
+**Project website:** [Project overview](https://daeyeong-mun.github.io/CDS-303-Final-project/)
 
 ## Research question
 
 What distinct usage profiles do Seoul's Ttareungi bike-share stations show from January to June 2026, and which behavioral characteristics best explain these differences?
 
-The primary audience is the Seoul Metropolitan Government and Ttareungi operators. Understanding station usage patterns can support bicycle redistribution, station management, and future service planning.
+The intended audience is Seoul Facilities Corporation's Ttareungi operations team and the Seoul Metropolitan Government. We examine how station profiles could inform further investigation of bicycle redistribution, station management and service planning.
 
+## Project reports and materials
 
-## Approach
-
-We follow the explainable cluster analysis framework of Alvarez-Garcia, Ibar-Alonso & Arenas-Parra (2024):
-
-1. **Data preprocessing:** clean trips, handle missing values and outliers, build station-level features
-2. **Dimensionality reduction:** drop highly correlated features, standardize, and apply PCA to find the main directions of station behaviour
-3. **Clustering:** group stations with similar usage patterns
-4. **Classification for explainability:** predict the cluster labels with a classifier and use SHAP values to describe what defines each cluster
-
-## Repository layout
-
-| Path | Contents |
+| Deliverable | Link |
 |---|---|
-| `docs/` | Written project sections, published as the project website with GitHub Pages |
-| `notebooks/` | Jupyter notebooks with the supporting code |
-| `figures/` | Figures used on the project pages |
+| Final Project 1 — Data Integration and Preparation | [Report](Data%20Integration%20and%20Preparation.md) |
+| Final Project 2 — Principal Component Analysis | [Report](PCA.md) |
+| Final Project 3 — Clustering, Classification and Explainable AI | [Final report](Final%20Project%20Report.md) |
+| Complete Python implementation | [Bike-S.ipynb](notebooks/Bike-S.ipynb) |
+| Research framework | [Paper summary](Paper%20Summary.md) |
+| Feature definitions | [Variable selection](Variable%20Selection.md) |
+| Supplementary data | [Supplementary dataset](Supplementary%20Dataset.md) |
+| Visualizations | [Figures](figures/) |
 
-## Project pages
+## Methodology and results
 
-| Section | Page |
+We follow the explainable cluster analysis framework discussed in the paper summary: data preparation, dimensionality reduction, clustering, classification and interpretation using SHAP.
+
+| Stage | Main result |
 |---|---|
-| Project overview | [Overview](https://daeyeong-mun.github.io/CDS-303-Final-project/) |
-| Paper summary | [Paper Summary](https://daeyeong-mun.github.io/CDS-303-Final-project/Paper%20Summary.html) |
-| Variable selection | [Variables](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/Variable%20Selection.md) |
-| Supplementary dataset | [Supplementary Data](https://github.com/DaeYeong-Mun/CDS-303-Final-project/blob/main/Supplementary%20Dataset.md) |
-| Principal Component Analysis | [PCA](https://daeyeong-mun.github.io/CDS-303-Final-project/PCA.html) |
+| Data integration | 18,511,943 trips, 492,721 station-date observations, 181 days of weather data |
+| Feature preparation | 2,777 retained stations and 10 standardized behavioral features |
+| PCA | Five components explain 87.2% of variance in the final analysis; the earlier four-component report retained 81.0% |
+| K-means | Four profiles; mean silhouette 0.220 |
+| Random Forest | 92.8% mean cross-validation accuracy; 94.1% test accuracy |
+| SHAP | Morning peak share, night share and morning net flow are the leading global features |
 
-## Data
+| Final station profile | Stations |
+|---|---:|
+| Morning-departure commuter | 971 |
+| Balanced all-day and night | 1,075 |
+| Morning-arrival commuter | 507 |
+| Leisure and long-trip | 224 |
 
-| Dataset | Provider | Source |
+The results suggest that timing, direction and characteristics of bicycle usage distinguish station profiles more strongly than total rental volume. These profiles provide a starting point for investigating station-specific operational needs. The clusters overlap, and the classifier reproduces labels generated from the full station dataset rather than independently observed station types. SHAP explains the classifier, not causal effects or rider intentions.
+
+## Data access and reproduction
+
+The raw trip file exceeds GitHub's file-size limit, so download the source data using the following links. The exact filenames below match the notebook's input paths. Use the January 1–June 30, 2026 study period for the rental and weather data.
+
+| Required input | Source and access instructions | Filename in notebook directory |
 |---|---|---|
-| Public bike rental history (main dataset) | Seoul Metropolitan Government | [Seoul Open Data Plaza OA-15182](https://data.seoul.go.kr/dataList/OA-15182/F/1/datasetView.do) |
-| Daily weather, ASOS station 108 (supplementary) | Korea Meteorological Administration | [KMA Open MET Data Portal](https://data.kma.go.kr/data/grnd/selectAsosRltmList.do?pgmNo=36) |
+| Individual bike rental history | [Seoul Open Data Plaza OA-15182](https://data.seoul.go.kr/dataList/OA-15182/F/1/datasetView.do); use the combined January–June file | `서울특별시 공공자전거 대여이력 정보_전체_2601-2606.csv` |
+| Daily rental summary | [Seoul Open Data Plaza OA-14994](https://data.seoul.go.kr/dataList/OA-14994/F/1/datasetView.do); download January–June daily rental counts | `서울특별시 공공자전거 일별 대여건수_26.1-6.csv` |
+| Daily weather | [KMA Open MET Data Portal](https://data.kma.go.kr/data/grnd/selectAsosRltmList.do?pgmNo=36); ASOS daily observations, Seoul station 108; login may be required | `seoul_weather_2026_01-06.csv` |
+| Station coordinates | [Seoul Open Data Plaza OA-13252](https://data.seoul.go.kr/dataList/OA-13252/F/1/datasetView.do); use the station information dataset used in this project | `station_locations.csv` |
+| District boundaries | [datainworld/administrative_district](https://github.com/datainworld/administrative_district); prepare the Seoul district GeoJSON with 25 districts matching the project file | `seoul_district_boundaries.geojson` |
+| English station lookup | Optional locally generated file; the notebook creates it from the trip data if absent. For exact replication of the saved name-coverage check, use the original project lookup if available. | `station_lookup_en.csv` |
 
-The full list of sources, including spatial context data, is on the [Supplementary Data page](https://daeyeong-mun.github.io/CDS-303-Final-project/supplementary-data.html#data-sources).
+The CSV inputs are read using CP949 encoding (the optional generated station lookup uses the default UTF-8 encoding). The GeoJSON is read using UTF-8. Korean column names are translated inside the notebook. Additional context datasets are documented in the [Supplementary Dataset report](Supplementary%20Dataset.md), but subway, cycleway and population data are not required for the final model.
 
-**Raw data files are not stored in this repository.** The main trip file is about 3.2 GB, well over GitHub's 100 MB file limit.
-## Part 1: Data Integration and Preparation
+### Running the notebook
 
-### Data integration
+1. Clone or download this repository and place the required data files in `notebooks/`, beside `Bike-S.ipynb`. Keep only the combined January–June trip CSV matching the trip-file prefix in that directory: the notebook aggregates the first matching file.
+2. Create a Python environment (the saved notebook used Python 3.13.9) and install the dependencies:
 
-The primary dataset contains 18,511,943 rental records from January to June 2026.
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-Rental records were aggregated by station ID and date and merged with 181 daily weather observations using the date as a common key. Station metadata was matched using station IDs.
+3. Start Jupyter from the `notebooks/` directory and open `Bike-S.ipynb`.
+4. Restart the kernel and run all cells in order. The first run aggregates the full trip file in chunks; subsequent runs reuse the locally generated `.bike_cache` when the recorded input metadata is unchanged. To force a fresh aggregation, set `FORCE_REBUILD = True` in the station-feature aggregation cell. Do not use a cache obtained from an untrusted source.
+5. Compare the results with the saved outputs and the final report. The main model settings are fixed at five PCA components, four clusters and a 300-tree Random Forest. The K-means and Random Forest seeds are 2025.
 
-Each row of the integrated daily dataset represents one station on one observed rental date. The final station-level dataset summarizes each station's rental behavior over the six-month study period.
+The original data snapshots are important for exact reproduction because station metadata may change over time. The source links above identify the datasets; they do not guarantee that later downloads will contain the same station metadata. Seoul Open Data Plaza datasets are attributed under KOGL Type 1 as documented in the supplementary report; KMA and district-boundary data are subject to their respective source terms.
 
-### Data validation
+## Generative AI disclosure
 
-| Validation metric | Result |
-|---|---:|
-| Total rental records | 18,511,943 |
-| Weather observations | 181 |
-| Missing weather dates | 0 |
-| Duplicate weather dates | 0 |
-| Station-date rows before integration | 492,721 |
-| Station-date rows after integration | 492,721 |
-| Duplicate station-date pairs | 0 |
-| Unmatched weather records | 0 |
-| Unique stations | 2,807 |
-| Duplicate station IDs | 0 |
-| Station IDs matched with location data | 2,807 |
-| Missing English station names | 46 |
-
-The integration preserved all 18,511,943 rental records in the aggregated rental counts without introducing duplicate station-date observations.
-
-The station location dataset contains 77 invalid coordinates. These coordinates are excluded from spatial analysis.
-
-### Rental count comparison
-
-| Data source | Total rentals |
-|---|---:|
-| Individual rental records | 18,511,943 |
-| Official daily rental summary | 17,978,991 |
-| Difference | 532,952 |
-
-The two sources differ by approximately 2.88% of the individual rental total. The exact reason remains unknown. The primary rental records are used consistently throughout the station-level analysis.
-
-### Data preparation for PCA
-
-Missing precipitation values were replaced with zero. Missing English station names were retained because station names are not PCA inputs.
-
-Thirty stations with fewer than 50 rentals were excluded to reduce the influence of stations with limited activity.
-
-Median trip distance was excluded due to its strong correlation with median trip duration (r = 0.91). Station identifiers, weather variables, and spatial variables were also excluded from PCA.
-
-The ten selected behavioral variables were clipped at the 1st and 99th percentiles and standardized using StandardScaler to prevent differences in measurement scale from dominating the analysis.
-
-| Final dataset | Result |
-|---|---:|
-| Stations before filtering | 2,807 |
-| Stations excluded | 30 |
-| Stations retained for PCA | 2,777 |
-| Selected PCA variables | 10 |
-| Missing PCA values | 0 |
-| Infinite PCA values | 0 |
-
-### Limitations
-
-Weather observations represent citywide daily conditions rather than station-specific conditions. Seasonal effects and differences in station operating periods may influence rental activity.
-
-Weather and spatial information are reserved for later analysis to help explain station usage profiles.
-
-The full implementation and validation results are available in [Bike-S.ipynb](notebooks/Bike-S.ipynb).
-
-## Running the notebooks
-
-1. Download the datasets from the links above.
-2. Place the CSV files in the same folder as the notebook. The raw Korean files are CP949-encoded, and the notebooks handle this.
-3. Install the requirements: `pip install pandas numpy scikit-learn matplotlib seaborn scipy`. Later sessions will add more packages, such as `xgboost` and `shap`.
-4. Run the notebook from top to bottom. The trip file is read in chunks, so it runs on a normal laptop; building the station features takes about one to two minutes.
-
-Column names and category values are translated from Korean to English inside the notebooks.
-
+Generative AI was used to assist with organizing project materials, improving the layout of visualizations and reports, and modifying and debugging code. In particular, it helped improve the efficiency of the notebook by implementing a caching process for the large rental dataset, reducing the need to repeatedly process the raw data. AI was also used to assist with organizing, presenting the analytical results and revising project documentation. The reported findings are based on the actual dataset and notebook outputs.
